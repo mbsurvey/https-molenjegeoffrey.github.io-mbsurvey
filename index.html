@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBSurvey Kenya – Earn via M-Pesa & Airtel Money</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0f;--s1:#0c1219;--s2:#111b26;--s3:#172030;--border:#1c2d3f;
+  --red:#ff3d3d;--red2:#e02020;--red-dim:rgba(255,61,61,.12);--red-glow:rgba(255,61,61,.06);
+  --white:#f0f6ff;--muted:#5a7a96;--muted2:#3d5a72;
+  --fh:'Syne',sans-serif;--fb:'Outfit',sans-serif;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5}
+
+/* NAV */
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;background:rgba(6,10,15,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500}
+.logo{font-family:var(--fh);font-weight:800;font-size:20px;letter-spacing:-1px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:throb 2s infinite}
+@keyframes throb{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.nav-r{display:flex;gap:10px;align-items:center}
+.nav-bal{font-size:13px;color:var(--muted);background:var(--s2);border:1px solid var(--border);padding:6px 12px;border-radius:100px}
+.nav-bal strong{color:var(--red)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:100px;font-family:var(--fb);font-weight:500;font-size:14px;cursor:pointer;transition:all .2s;text-decoration:none;border:none;white-space:nowrap}
+.btn-g{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-g:hover{border-color:var(--red);color:var(--red)}
+.btn-r{background:var(--red);color:#fff;font-weight:600}
+.btn-r:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,61,61,.3)}
+.btn-o{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-o:hover{background:var(--red-dim)}
+.btn-d{background:var(--s2);border:1px solid var(--border);color:var(--white)}
+.btn-d:hover{border-color:var(--muted)}
+.btn-sm{padding:7px 16px;font-size:13px}
+.btn-lg{padding:15px 36px;font-size:16px;border-radius:12px}
+.btn-bl{width:100%;justify-content:center;padding:14px}
+
+/* VIEWS */
+.view{display:none}.view.active{display:block;animation:fup .35s ease}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{padding:100px 5% 80px;text-align:center;position:relative;overflow:hidden}
+.hero-mesh{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(255,61,61,.1) 0%,transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.25;pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-dim);border:1px solid rgba(255,61,61,.2);color:var(--red);font-size:12px;font-weight:600;padding:6px 14px;border-radius:100px;margin-bottom:24px;letter-spacing:.5px;text-transform:uppercase}
+.hero h1{font-family:var(--fh);font-size:clamp(36px,6.5vw,76px);font-weight:800;line-height:1.02;letter-spacing:-3px;margin-bottom:22px}
+.hero h1 .r{color:var(--red)}
+.hero-sub{font-size:17px;color:var(--muted);max-width:540px;margin:0 auto 40px;line-height:1.7;font-weight:300}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-div{margin-top:80px;display:flex;justify-content:center;gap:6px;align-items:center;font-size:12px;color:var(--muted2)}
+.h-line{width:40px;height:1px;background:var(--muted2)}
+
+/* STATS */
+.stats-bar{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:22px 5%;display:flex;justify-content:center;gap:60px;flex-wrap:wrap}
+.stat .n{font-family:var(--fh);font-size:26px;font-weight:700;color:var(--red)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
+
+/* HOW IT WORKS */
+.sec{padding:80px 5%;max-width:1200px;margin:0 auto}
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.sec-ttl{font-family:var(--fh);font-size:clamp(24px,4vw,40px);font-weight:700;letter-spacing:-1px;margin-bottom:14px}
+.sec-sub{color:var(--muted);font-size:15px;line-height:1.7;max-width:540px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:44px}
+.step{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:28px;position:relative;overflow:hidden;transition:border-color .2s}
+.step:hover{border-color:rgba(255,61,61,.3)}
+.step-n{font-family:var(--fh);font-size:60px;font-weight:800;color:var(--border);position:absolute;top:14px;right:18px;line-height:1}
+.step-ico{font-size:28px;margin-bottom:14px}
+.step-ttl{font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:8px}
+.step-dsc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* GRID HEADER */
+.ghd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.gttl{font-family:var(--fh);font-size:22px;font-weight:700}
+
+/* TABS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab{padding:7px 16px;border-radius:100px;font-size:13px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s;font-family:var(--fb)}
+.tab.active,.tab:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+
+/* SURVEY CARDS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:0;transition:opacity .3s}
+.sc:hover{border-color:rgba(255,61,61,.35);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.sc:hover::before{opacity:1}
+.sc.done{opacity:.5;cursor:default}.sc.done:hover{transform:none;border-color:var(--border)}.sc.done::before{display:none}
+.crow{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.ctag{font-size:10px;font-weight:700;padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.5px}
+.ct-telecom{background:rgba(59,130,246,.15);color:#60a5fa}
+.ct-finance{background:rgba(251,191,36,.12);color:#fbbf24}
+.ct-health{background:rgba(52,211,153,.12);color:#34d399}
+.ct-retail{background:rgba(167,139,250,.12);color:#a78bfa}
+.ct-food{background:rgba(251,113,133,.12);color:#fb7185}
+.ct-transport{background:rgba(45,212,191,.12);color:#2dd4bf}
+.ct-media{background:rgba(251,146,60,.12);color:#fb923c}
+.ct-education{background:rgba(163,230,53,.12);color:#a3e635}
+.ct-agri{background:rgba(74,222,128,.12);color:#4ade80}
+.ct-energy{background:rgba(250,204,21,.12);color:#facc15}
+.rtag{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--red)}
+.sttl{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:8px;line-height:1.35}
+.smeta{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:14px}
+.sfoot{display:flex;justify-content:space-between;align-items:center}
+.diff{font-size:11px;padding:3px 8px;border-radius:4px;font-weight:600}
+.de{background:rgba(52,211,153,.1);color:#34d399}.dm{background:rgba(251,191,36,.1);color:#fbbf24}.dh{background:rgba(255,61,61,.1);color:var(--red)}
+.dtag{font-size:12px;color:#34d399;display:flex;align-items:center;gap:4px}
+
+/* AUTH */
+.awrap{max-width:460px;margin:60px auto;padding:0 5%}
+.acard{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:36px}
+.attl{font-family:var(--fh);font-size:26px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.asub{color:var(--muted);font-size:14px;margin-bottom:28px;line-height:1.6}
+.fg{margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;padding:12px 14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--white);font-family:var(--fb);font-size:14px;transition:border-color .2s}
+.fi:focus{outline:none;border-color:rgba(255,61,61,.5);box-shadow:0 0 0 3px var(--red-dim)}
+.fi::placeholder{color:var(--muted2)}.fi option{background:var(--s2)}
+.err{background:rgba(255,61,61,.08);border:1px solid rgba(255,61,61,.2);color:#ff8080;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+.err.show{display:block}
+.asw{margin-top:18px;text-align:center;font-size:13px;color:var(--muted)}
+.asw a{color:var(--red);cursor:pointer}.asw a:hover{text-decoration:underline}
+
+/* DASHBOARD */
+.dwrap{max-width:1200px;margin:0 auto;padding:40px 5%}
+.dhd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap;gap:14px}
+.dgreet{font-family:var(--fh);font-size:28px;font-weight:700;letter-spacing:-1px}
+.dsub{font-size:14px;color:var(--muted);margin-top:4px}
+.dact{display:flex;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:36px}
+.mc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.mc::after{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:var(--red-glow)}
+.mc-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.mc-val{font-family:var(--fh);font-size:26px;font-weight:700}
+.mc-val.r{color:var(--red)}.mc-sub{font-size:12px;color:var(--muted);margin-top:5px}
+.prog{height:5px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--red),#ff8c00);border-radius:3px;transition:width .7s ease}
+
+/* ACTIVITY */
+.alist{display:flex;flex-direction:column;gap:10px}
+.aitem{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s}
+.aitem:hover{border-color:var(--muted2)}
+.ail{display:flex;align-items:center;gap:12px}
+.aico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--s2);flex-shrink:0}
+.attitle{font-size:14px;font-weight:500}.atime{font-size:12px;color:var(--muted);margin-top:2px}
+.aamt{font-family:var(--fh);font-weight:700;color:var(--red)}.aamt.out{color:#f87171}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:600;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:20px;width:100%;max-width:580px;max-height:92vh;display:flex;flex-direction:column;animation:min .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes min{from{opacity:0;transform:scale(.93) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mhd{padding:22px 26px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0}
+.mhd h3{font-family:var(--fh);font-size:17px;font-weight:700;max-width:460px;line-height:1.3}
+.xbtn{background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s}
+.xbtn:hover{color:var(--white);border-color:var(--muted)}
+.mbody{padding:24px 26px;overflow-y:auto;flex:1}
+.mfoot{padding:18px 26px;border-top:1px solid var(--border);flex-shrink:0}
+
+/* Q UI */
+.qprog{margin-bottom:22px}
+.qpl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+.qblock{animation:fup .25s ease}
+.qtxt{font-size:16px;font-weight:500;line-height:1.55;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:13px 16px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:12px;font-size:14px}
+.opt:hover{border-color:rgba(255,61,61,.4);background:var(--red-dim)}
+.opt.sel{border-color:var(--red);background:var(--red-dim)}
+.odot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted2);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.opt.sel .odot{background:var(--red);border-color:var(--red)}
+.opt.sel .odot::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.scrow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.scopt{flex:1;min-width:38px;padding:11px 6px;text-align:center;background:var(--s2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;font-size:13px;font-family:var(--fb)}
+.scopt:hover,.scopt.sel{border-color:var(--red);background:var(--red-dim);color:var(--red)}
+.scends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);margin-top:6px}
+.tarea{width:100%;padding:12px 14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--white);font-family:var(--fb);font-size:14px;resize:vertical;min-height:90px;transition:border-color .2s}
+.tarea:focus{outline:none;border-color:rgba(255,61,61,.4)}
+
+/* RECEIPT */
+.sucbox{text-align:center;padding:10px 0 4px}
+.sucico{font-size:52px;margin-bottom:14px;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sucbox h3{font-family:var(--fh);font-size:22px;font-weight:700;margin-bottom:6px}
+.earnbig{font-family:var(--fh);font-size:42px;font-weight:800;color:var(--red);margin:14px 0}
+.receipt{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;text-align:left}
+.receipt h4{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.alogo{background:#ff0000;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
+.rrow{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border)}
+.rrow:last-child{border-bottom:none}
+.rrow strong{color:var(--red)}
+.astatus{display:inline-flex;align-items:center;gap:6px;background:rgba(255,61,61,.1);color:var(--red);padding:5px 12px;border-radius:100px;font-size:12px;font-weight:600;margin-top:12px}
+.pulse{width:7px;height:7px;background:var(--red);border-radius:50%;animation:pb 1.5s infinite}
+@keyframes pb{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* PAYWALL MODAL */
+.pw-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);z-index:700;display:none;align-items:center;justify-content:center;padding:16px}
+.pw-overlay.open{display:flex}
+.pw-card{background:var(--s1);border:1px solid rgba(255,61,61,.35);border-radius:20px;width:100%;max-width:440px;padding:36px;text-align:center;animation:min .3s cubic-bezier(.34,1.56,.64,1)}
+.pw-lock{font-size:52px;margin-bottom:12px}
+.pw-ttl{font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.pw-sub{color:var(--muted);font-size:14px;line-height:1.65;margin-bottom:22px}
+.pw-amt{font-family:var(--fh);font-size:52px;font-weight:800;color:var(--red);margin:10px 0 4px}
+.pw-amtl{font-size:12px;color:var(--muted);margin-bottom:24px;text-transform:uppercase;letter-spacing:.5px}
+.pw-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.pw-method{background:var(--s2);border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;transition:all .2s;text-align:center}
+.pw-method:hover,.pw-method.sel{border-color:var(--red);background:var(--red-dim)}
+.pw-method .pm-ico{font-size:26px;margin-bottom:6px}
+.pw-method .pm-name{font-size:13px;font-weight:700}
+.pw-method .pm-tag{font-size:11px;color:var(--muted);margin-top:2px}
+.pw-inp{margin-bottom:16px;text-align:left}
+.pw-confirm{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;text-align:left}
+.pw-confirm strong{color:var(--white)}
+.pw-skip{font-size:12px;color:var(--muted2);margin-top:14px;cursor:pointer}
+.pw-skip:hover{color:var(--muted)}
+.wdwrap{max-width:520px;margin:0 auto;padding:40px 5%}
+.wdcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:26px;margin-bottom:16px}
+.balbox{background:linear-gradient(135deg,#130d0d,#1a0808);border:1px solid rgba(255,61,61,.2);border-radius:12px;padding:22px;text-align:center;margin-bottom:22px}
+.ballbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.balamt{font-family:var(--fh);font-size:38px;font-weight:800;color:var(--red)}
+.balmin{font-size:12px;color:var(--muted);margin-top:6px}
+.anote{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.anote strong{color:var(--white)}
+
+/* LEADERBOARD */
+.lbwrap{max-width:640px;margin:0 auto;padding:40px 5%}
+.lblist{display:flex;flex-direction:column;gap:10px}
+.lbitem{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px;transition:border-color .2s}
+.lbitem:hover{border-color:var(--muted2)}
+.lbrank{font-family:var(--fh);font-weight:800;font-size:20px;width:32px;flex-shrink:0}
+.lg{color:#fbbf24}.ls{color:#94a3b8}.lb2{color:#d97706}
+.lbname{flex:1;font-weight:500}.lbsv{font-size:12px;color:var(--muted);margin-top:2px}
+.lbamt{font-family:var(--fh);font-weight:700;color:var(--red)}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-size:14px;z-index:9000;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.on{transform:translateY(0);opacity:1}
+.tt{font-weight:600;margin-bottom:2px}.tm{color:var(--muted);font-size:13px}
+
+@media(max-width:640px){
+  .hero h1{letter-spacing:-1.5px}.stats-bar{gap:24px}
+  .sgrid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo"><div class="logo-dot"></div>MB<span style="color:var(--red)">Survey</span></div>
+  <div class="nav-r" id="navR">
+    <button class="btn btn-g btn-sm" onclick="SV('loginView')">Log In</button>
+    <button class="btn btn-r btn-sm" onclick="SV('regView')">Join Free</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<div id="landingView" class="view active">
+  <div class="hero">
+    <div class="hero-mesh"></div><div class="hero-grid"></div>
+    <div class="hero-tag">🇰🇪 Kenya's Research Panel</div>
+    <h1>Your opinion.<br><span class="r">Real Airtel Money.</span></h1>
+    <p class="hero-sub">Brands pay us to gather honest opinions from Kenyans. We pay you directly to your Airtel Money wallet for every survey you complete.</p>
+    <div class="hero-cta">
+      <button class="btn btn-r btn-lg" onclick="SV('regView')">Start Earning Free →</button>
+      <button class="btn btn-g btn-lg" onclick="SV('loginView')">Log In</button>
+    </div>
+    <div class="hero-div"><div class="h-line"></div>Scroll to explore<div class="h-line"></div></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="n">KSh 4.2M+</div><div class="l">Paid to Kenyans</div></div>
+    <div class="stat"><div class="n">31,000+</div><div class="l">Active Members</div></div>
+    <div class="stat"><div class="n">120+</div><div class="l">Surveys Daily</div></div>
+    <div class="stat"><div class="n">24 hrs</div><div class="l">Avg Payout Time</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-lbl">How it works</div>
+    <div class="sec-ttl">Three steps to earning</div>
+    <p class="sec-sub">Companies pay MBSurvey to run research. We share the earnings with you. No fees, no subscriptions.</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">01</div><div class="step-ico">📝</div><div class="step-ttl">Register Free</div><div class="step-dsc">Create your free account with your Airtel number. No ID or fees required.</div></div>
+      <div class="step"><div class="step-n">02</div><div class="step-ico">📋</div><div class="step-ttl">Take Surveys</div><div class="step-dsc">Answer honest questions about brands, services, and life in Kenya. Each survey takes 5–10 minutes.</div></div>
+      <div class="step"><div class="step-n">03</div><div class="step-ico">💸</div><div class="step-ttl">Get Paid</div><div class="step-dsc">Withdraw your balance to Airtel Money once you reach KSh 300. Processed within 24 hours.</div></div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:0">
+    <div class="ghd"><div class="gttl">Available Surveys</div><button class="btn btn-o btn-sm" onclick="SV('regView')">Join to earn</button></div>
+    <div class="tabs" id="ltabs">
+      <div class="tab active" onclick="fLand(this,'all')">All</div>
+      <div class="tab" onclick="fLand(this,'telecom')">Telecom</div>
+      <div class="tab" onclick="fLand(this,'finance')">Finance</div>
+      <div class="tab" onclick="fLand(this,'health')">Health</div>
+      <div class="tab" onclick="fLand(this,'retail')">Retail</div>
+      <div class="tab" onclick="fLand(this,'food')">Food</div>
+      <div class="tab" onclick="fLand(this,'transport')">Transport</div>
+      <div class="tab" onclick="fLand(this,'media')">Media</div>
+      <div class="tab" onclick="fLand(this,'education')">Education</div>
+      <div class="tab" onclick="fLand(this,'agri')">Agriculture</div>
+      <div class="tab" onclick="fLand(this,'energy')">Energy</div>
+    </div>
+    <div class="sgrid" id="lgrid"></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="regView" class="view">
+  <div class="awrap"><div class="acard">
+    <div class="attl">Join MBSurvey</div>
+    <div class="asub">Free to join. Earn real Airtel Money for sharing your opinion.</div>
+    <div class="err" id="rErr"></div>
+    <div class="fg"><label>Full Name</label><input class="fi" id="rN" placeholder="e.g. Amina Hassan"></div>
+    <div class="fg"><label>Airtel Money Number</label><input class="fi" id="rP" placeholder="073XXXXXXX or 075XXXXXXX" type="tel"></div>
+    <div class="fg"><label>Email Address</label><input class="fi" id="rE" placeholder="you@email.com" type="email"></div>
+    <div class="fg"><label>Password</label><input class="fi" id="rPw" placeholder="Minimum 6 characters" type="password"></div>
+    <div class="fg"><label>County</label>
+      <select class="fi" id="rC"><option value="">Select county...</option>
+        <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option><option>Uasin Gishu (Eldoret)</option><option>Machakos</option><option>Kiambu</option><option>Meru</option><option>Nyeri</option><option>Kakamega</option><option>Kilifi</option><option>Other</option>
+      </select>
+    </div>
+    <div class="fg"><label>Age Group</label>
+      <select class="fi" id="rA"><option value="">Select age group...</option>
+        <option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55+</option>
+      </select>
+    </div>
+    <button class="btn btn-r btn-bl" onclick="register()">Create Free Account</button>
+    <div class="asw">Already a member? <a onclick="SV('loginView')">Log in here</a></div>
+  </div></div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginView" class="view">
+  <div class="awrap"><div class="acard">
+    <div class="attl">Welcome back</div>
+    <div class="asub">Log in to continue earning via Airtel Money.</div>
+    <div class="err" id="lErr"></div>
+    <div class="fg"><label>Phone or Email</label><input class="fi" id="lI" placeholder="073XXXXXXX or your email"></div>
+    <div class="fg"><label>Password</label><input class="fi" id="lPw" placeholder="Your password" type="password"></div>
+    <button class="btn btn-r btn-bl" onclick="login()">Log In</button>
+    <div class="asw" style="margin-top:10px"><a onclick="demoLogin()" style="color:var(--muted)">Use demo account →</a></div>
+    <div class="asw">No account? <a onclick="SV('regView')">Create one free</a></div>
+  </div></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashView" class="view">
+  <div class="dwrap">
+    <div class="dhd">
+      <div><div class="dgreet" id="dG">Good morning 👋</div><div class="dsub" id="dS"></div></div>
+      <div class="dact">
+        <button class="btn btn-r btn-sm" onclick="SV('wdView')">💸 Withdraw</button>
+        <button class="btn btn-g btn-sm" onclick="SV('lbView')">🏆 Leaderboard</button>
+        <button class="btn btn-g btn-sm" onclick="logout()">Log out</button>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="mc"><div class="mc-lbl">Balance</div><div class="mc-val r" id="mB">KSh 0</div><div class="mc-sub" id="mBs">—</div></div>
+      <div class="mc"><div class="mc-lbl">Total Earned</div><div class="mc-val" id="mT">KSh 0</div><div class="mc-sub" id="mSv">0 surveys</div></div>
+      <div class="mc"><div class="mc-lbl">This Month</div><div class="mc-val" id="mM">KSh 0</div><div class="prog"><div class="pfill" id="mPr" style="width:0%"></div></div><div class="mc-sub" style="margin-top:6px" id="mGo">Goal: KSh 3,000</div></div>
+      <div class="mc"><div class="mc-lbl">Your Rank</div><div class="mc-val" id="mRk">#—</div><div class="mc-sub">Community</div></div>
+    </div>
+    <div class="ghd"><div class="gttl">Available Surveys</div></div>
+    <div class="tabs" id="dtabs">
+      <div class="tab active" onclick="fDash(this,'all')">All</div>
+      <div class="tab" onclick="fDash(this,'telecom')">Telecom</div>
+      <div class="tab" onclick="fDash(this,'finance')">Finance</div>
+      <div class="tab" onclick="fDash(this,'health')">Health</div>
+      <div class="tab" onclick="fDash(this,'retail')">Retail</div>
+      <div class="tab" onclick="fDash(this,'food')">Food</div>
+      <div class="tab" onclick="fDash(this,'transport')">Transport</div>
+      <div class="tab" onclick="fDash(this,'media')">Media</div>
+      <div class="tab" onclick="fDash(this,'education')">Education</div>
+      <div class="tab" onclick="fDash(this,'agri')">Agriculture</div>
+      <div class="tab" onclick="fDash(this,'energy')">Energy</div>
+    </div>
+    <div class="sgrid" id="dgrid"></div>
+    <div class="ghd" style="margin-top:44px"><div class="gttl">Recent Activity</div></div>
+    <div class="alist" id="alist"><div style="color:var(--muted);font-size:14px;padding:16px 0">No activity yet. Complete a survey to start earning.</div></div>
+  </div>
+</div>
+
+<!-- WITHDRAW -->
+<div id="wdView" class="view">
+  <div class="wdwrap">
+    <div class="ghd"><div class="gttl">Withdraw Earnings</div><button class="btn btn-g btn-sm" onclick="SV('dashView')">← Back</button></div>
+    <div class="wdcard" id="wdCard">
+      <div class="balbox">
+        <div class="ballbl">Available Balance</div>
+        <div class="balamt" id="wdB">KSh 0</div>
+        <div class="balmin">Minimum withdrawal: KSh 300</div>
+      </div>
+      <div class="anote">📱 <strong>How it works:</strong> Choose your preferred mobile money network, enter your number, and we process within 24 hours. You'll receive an SMS confirmation.</div>
+      <div class="fg">
+        <label>Payout Network</label>
+        <div class="pw-methods" style="margin-bottom:0">
+          <div class="pw-method sel" id="wdNet_mpesa" onclick="selWdNet('mpesa')">
+            <div class="pm-ico">🟢</div>
+            <div class="pm-name">M-Pesa</div>
+            <div class="pm-tag">Safaricom</div>
+          </div>
+          <div class="pw-method" id="wdNet_airtel" onclick="selWdNet('airtel')">
+            <div class="pm-ico">🔴</div>
+            <div class="pm-name">Airtel Money</div>
+            <div class="pm-tag">Airtel Kenya</div>
+          </div>
+        </div>
+      </div>
+      <div class="fg"><label id="wdPhLbl">M-Pesa Number (Safaricom)</label><input class="fi" id="wdPh" placeholder="07XXXXXXXXX" type="tel"></div>
+      <div class="fg"><label>Amount to Withdraw (KSh)</label><input class="fi" id="wdAm" placeholder="Minimum KSh 300" type="number" min="300"></div>
+      <button class="btn btn-r btn-bl" onclick="doWd()" id="wdBtn">Send via M-Pesa</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="lbView" class="view">
+  <div class="lbwrap">
+    <div class="ghd"><div><div class="gttl">🏆 Top Earners</div><div style="font-size:13px;color:var(--muted);margin-top:4px">This month's leaderboard</div></div><button class="btn btn-g btn-sm" onclick="SV('dashView')">← Back</button></div>
+    <div class="lblist" id="lblist"></div>
+  </div>
+</div>
+
+<!-- PAYWALL MODAL -->
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-card">
+    <div class="pw-lock">🔒</div>
+    <div class="pw-ttl">Unlock Full Survey</div>
+    <div class="pw-sub">You've completed the free preview (5 questions). Pay a one-time access fee to continue answering and earn your full reward.</div>
+    <div class="pw-amt">KSh 144</div>
+    <div class="pw-amtl">One-time survey access fee</div>
+    <div class="pw-methods">
+      <div class="pw-method sel" id="pm_mpesa" onclick="selPwNet('mpesa')">
+        <div class="pm-ico">🟢</div>
+        <div class="pm-name">M-Pesa</div>
+        <div class="pm-tag">Safaricom</div>
+      </div>
+      <div class="pw-method" id="pm_airtel" onclick="selPwNet('airtel')">
+        <div class="pm-ico">🔴</div>
+        <div class="pm-name">Airtel Money</div>
+        <div class="pm-tag">Airtel Kenya</div>
+      </div>
+    </div>
+    <div class="pw-confirm">
+      📲 <strong>How to pay:</strong> Send <strong>KSh 144</strong> via <strong id="pwNetName">M-Pesa</strong> to <strong id="pwPayNum">+254754384547</strong>. Once paid, copy your confirmation SMS and paste it below to continue.
+    </div>
+    <div class="pw-inp fg">
+      <label>Paste Your Confirmation SMS Here</label>
+      <textarea class="tarea" id="pwSmsText" placeholder="e.g. TBC12345 Confirmed. KSh144 sent to MBSurvey on 15/3/26..." style="min-height:80px;resize:vertical"></textarea>
+    </div>
+    <button class="btn btn-r btn-bl" onclick="doPwPay()">Submit & Continue →</button>
+    <div class="pw-skip" onclick="pwClose()">✕ Cancel survey</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhd"><h3 id="mTit"></h3><button class="xbtn" onclick="closeM()">✕</button></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mfoot" id="mfoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="tt" id="tT"></div><div class="tm" id="tM"></div></div>
+
+<script>
+const SURVEYS=[
+{id:1,title:"Safaricom vs Airtel: Network Battle",cat:"telecom",reward:350,mins:7,qs:14,diff:"medium",q:[
+  {t:"choice",q:"Which mobile network is your primary SIM?",o:["Safaricom","Airtel Kenya","Telkom Kenya","Faiba 4G","I use multiple equally"]},
+  {t:"scale",q:"Rate Safaricom's network coverage in your area (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"scale",q:"Rate Airtel Kenya's network coverage in your area (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Which network gives the best value for data bundles?",o:["Safaricom","Airtel Kenya","Telkom Kenya","Faiba 4G","They're all similar"]},
+  {t:"choice",q:"How often do you experience call drops per week?",o:["Never","1–2 times","3–5 times","Daily","Multiple times daily"]},
+  {t:"choice",q:"Which mobile money feature do you use most?",o:["Send money","Pay bills","Buy goods","Mobile loans","International transfers"]},
+  {t:"scale",q:"How satisfied are you with mobile data speeds in Kenya? (1=very slow, 10=very fast):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you switched mobile providers in the last 2 years?",o:["Yes, once","Yes, multiple times","No, stayed loyal","I always carry two SIMs"]},
+  {t:"choice",q:"What would make you switch to a different network?",o:["Better prices","Faster data","Better coverage","Better customer service","More loyalty rewards"]},
+  {t:"choice",q:"How do you primarily top up airtime?",o:["Mobile money (M-Pesa/Airtel)","Retailer/kiosk","Online banking app","USSD code","Friends top me up"]},
+  {t:"scale",q:"Rate mobile network customer service in Kenya (1=terrible, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Do you use 5G internet in your area?",o:["Yes, regularly","Available but I don't use it","Not available where I am","I don't know"]},
+  {t:"choice",q:"How much do you spend on airtime/data monthly?",o:["Under KSh 300","KSh 300–700","KSh 700–1,500","KSh 1,500–3,000","Over KSh 3,000"]},
+  {t:"text",q:"What is the single most urgent improvement Kenyan mobile networks need to make?"}
+]},
+{id:2,title:"Mobile Banking & Loans in Kenya",cat:"finance",reward:400,mins:8,qs:15,diff:"medium",q:[
+  {t:"choice",q:"Which bank or financial service do you use most?",o:["Equity Bank","KCB","Cooperative Bank","NCBA","I only use mobile wallets (M-Pesa/Airtel)"]},
+  {t:"choice",q:"Do you have a formal bank account?",o:["Yes, use it regularly","Yes, but rarely","Had one, closed it","No, never had one"]},
+  {t:"choice",q:"How often do you use mobile banking (app or USSD)?",o:["Multiple times daily","Once daily","A few times a week","Monthly","Rarely or never"]},
+  {t:"scale",q:"How secure do you feel using mobile banking? (1=not secure, 10=completely secure):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you taken a mobile loan (M-Shwari, KCB M-Pesa, Fuliza, etc.)?",o:["Yes, currently active","Yes, repaid it","Yes, defaulted once","No, never qualified","No, never tried"]},
+  {t:"choice",q:"What do you mainly use mobile loans for?",o:["Business expenses","Emergency/medical","Food or rent","School fees","I don't use mobile loans"]},
+  {t:"scale",q:"Are mobile loan interest rates in Kenya fair? (1=very unfair, 10=very fair):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you ever been listed on CRB (Credit Reference Bureau)?",o:["Yes, and cleared","Yes, still listed","No, never","I don't know what CRB is"]},
+  {t:"choice",q:"How do you save money?",o:["Bank savings account","M-Pesa lock savings","Chama or SACCO","Cash at home","Unable to save currently"]},
+  {t:"choice",q:"Do you invest in any of these?",o:["Government bonds/T-bills","NSE stocks","Unit trusts","Real estate","None currently"]},
+  {t:"scale",q:"How financially secure do you feel right now? (1=very insecure, 10=very secure):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you used a buy-now-pay-later service (e.g. Lipa Mdogo Mdogo)?",o:["Yes, regularly","Tried once","Heard of it, not tried","Never heard of it"]},
+  {t:"choice",q:"What is your biggest financial challenge?",o:["Low income","High cost of living","Debt repayment","Unemployment","Lack of financial literacy"]},
+  {t:"choice",q:"Which financial product would help you most?",o:["Low-interest loans","Better savings rates","Affordable insurance","Investment guidance","Financial literacy training"]},
+  {t:"text",q:"What would make you trust a digital financial service more in Kenya?"}
+]},
+{id:3,title:"Healthcare Access & NHIF Survey",cat:"health",reward:500,mins:10,qs:16,diff:"hard",q:[
+  {t:"choice",q:"Do you have health insurance?",o:["NHIF only","Private insurance only","Both NHIF and private","Employer-provided","None at all"]},
+  {t:"choice",q:"How far is your nearest public health facility?",o:["Under 1km","1–3km","3–10km","10–30km","Over 30km"]},
+  {t:"choice",q:"How long do you typically wait at a public hospital?",o:["Under 1 hour","1–3 hours","3–6 hours","Over 6 hours","I avoid public hospitals"]},
+  {t:"scale",q:"Rate the quality of public healthcare you have received: (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you ever been unable to afford medical treatment?",o:["Yes, recently","Yes, in the past","No, NHIF covered me","No, I could pay","Never been seriously ill"]},
+  {t:"choice",q:"Have you used telemedicine (online doctor consultation)?",o:["Yes, regularly","Tried once","Know about it, not tried","Never heard of telemedicine"]},
+  {t:"scale",q:"How satisfied are you with NHIF coverage? (1=very unsatisfied, 10=very satisfied):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Where do you go first when you fall ill?",o:["Public hospital","Private clinic","Pharmacy/chemist","Traditional healer","Pray and rest at home"]},
+  {t:"choice",q:"How often do you get a full medical check-up?",o:["Annually","Every 2–3 years","Only when sick","Never had one"]},
+  {t:"choice",q:"Do you have access to clean piped water at home?",o:["Yes, reliable","Yes, sometimes cut","Water kiosk or vendor","Borehole or well","No reliable access"]},
+  {t:"choice",q:"Have you been vaccinated against COVID-19?",o:["Yes, fully vaccinated","Partially vaccinated","No, I declined","No, couldn't access it"]},
+  {t:"scale",q:"How much do you trust the Kenyan public health system? (1=no trust, 10=full trust):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What is the biggest health challenge in your community?",o:["Malaria","Diabetes or hypertension","Maternal and child health","Mental health","HIV and TB"]},
+  {t:"choice",q:"Does your county have enough doctors and nurses?",o:["Yes, adequate","Slightly understaffed","Very understaffed","Critical shortage","I don't know"]},
+  {t:"choice",q:"Would you support higher taxes if they funded better public healthcare?",o:["Yes, definitely","Yes, if funds are not stolen","Unsure","No","Strongly no"]},
+  {t:"text",q:"What one change would most improve healthcare in your community?"}
+]},
+{id:4,title:"Supermarkets & Retail Shopping",cat:"retail",reward:250,mins:5,qs:12,diff:"easy",q:[
+  {t:"choice",q:"Which supermarket do you shop at most?",o:["Naivas","Carrefour","QuickMart","Chandarana","Local market or dukas only"]},
+  {t:"choice",q:"How often do you do major grocery shopping?",o:["Daily","2–3 times a week","Weekly","Fortnightly","Monthly"]},
+  {t:"scale",q:"Rate satisfaction with Kenyan supermarket prices: (1=very expensive, 10=very affordable):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Do you use any supermarket loyalty card or app?",o:["Yes, earn points actively","Have one but rarely use","Had one, stopped","Never had one"]},
+  {t:"choice",q:"Where do you buy most fresh vegetables?",o:["Supermarket","Open-air market","Local mama mboga","Directly from farmers","I grow my own"]},
+  {t:"choice",q:"What is your biggest complaint about supermarkets?",o:["High prices","Long queues","Expired or poor products","Rude staff","Parking problems"]},
+  {t:"scale",q:"How much have grocery prices increased in the last year? (1=same, 10=much more expensive):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Do you buy goods online (Jumia, Kilimall, etc.)?",o:["Yes, regularly","Yes, occasionally","Tried but had bad experience","Never tried"]},
+  {t:"choice",q:"What payment method do you use most at supermarkets?",o:["M-Pesa","Cash","Visa or Mastercard","Airtel Money","Loyalty card points"]},
+  {t:"choice",q:"Do you look for locally made (Made in Kenya) products?",o:["Yes, I prefer local","Sometimes","Rarely","No, I buy whatever is cheapest"]},
+  {t:"scale",q:"Rate the quality of Made in Kenya products you have bought: (1=poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"text",q:"What product do you wish was more affordable or more available in Kenya?"}
+]},
+{id:5,title:"Food Delivery & Eating Out",cat:"food",reward:300,mins:6,qs:13,diff:"easy",q:[
+  {t:"choice",q:"Which food delivery app do you use most?",o:["Glovo","Uber Eats","Bolt Food","ChapChap","I never order delivery"]},
+  {t:"choice",q:"How often do you order food delivery?",o:["Multiple times a week","Once a week","A few times a month","Occasionally","Never"]},
+  {t:"scale",q:"Rate your last food delivery experience: (1=terrible, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Your most common complaint about food delivery?",o:["Too expensive (delivery fees)","Food arrives cold","Wrong or missing items","Late delivery","Poor packaging"]},
+  {t:"choice",q:"How often do you eat out at a restaurant per week?",o:["Daily","4–6 times","2–3 times","Once","Rarely or never"]},
+  {t:"choice",q:"Which food do you most often order or eat out?",o:["Kenyan traditional (ugali, nyama)","Pilau or biriani","Chips and chicken","Pizza or burgers","Indian or Chinese"]},
+  {t:"scale",q:"How affordable is eating out in Nairobi? (1=very expensive, 10=very affordable):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have prices at your favourite restaurant increased this year?",o:["Yes, significantly","Yes, slightly","No change","Actually cheaper","I've stopped eating out due to prices"]},
+  {t:"choice",q:"How do you discover new restaurants?",o:["Social media (Instagram/TikTok)","Friends' recommendations","Google Maps","Food delivery apps","Walking past them"]},
+  {t:"choice",q:"Which meal do you most often skip due to cost or time?",o:["Breakfast","Lunch","Dinner","I rarely skip meals","I skip multiple meals"]},
+  {t:"scale",q:"Rate food hygiene standards at Nairobi restaurants: (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have you ever gotten food poisoning from a restaurant?",o:["Yes, recently","Yes, in the past","No, never","Not sure, maybe mild"]},
+  {t:"text",q:"Name a restaurant or food spot in Kenya that deserves more recognition."}
+]},
+{id:6,title:"Nairobi Transport & Commuting",cat:"transport",reward:350,mins:7,qs:14,diff:"medium",q:[
+  {t:"choice",q:"What is your primary daily transport?",o:["Matatu","Boda boda","Private car","Uber/Bolt/Little Cab","Walking or cycling"]},
+  {t:"scale",q:"How safe do you feel using public transport in Nairobi? (1=very unsafe, 10=very safe):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"How much do you spend on transport daily?",o:["Under KSh 100","KSh 100–300","KSh 300–600","KSh 600–1,000","Over KSh 1,000"]},
+  {t:"choice",q:"How long is your average daily commute (one way)?",o:["Under 30 minutes","30–60 minutes","1–2 hours","2–3 hours","Over 3 hours"]},
+  {t:"choice",q:"Have you used the Nairobi Expressway?",o:["Yes, regularly","Tried once or twice","Too expensive for me","Not on my route","Didn't know it exists"]},
+  {t:"choice",q:"Have you used the BRT (Bus Rapid Transit)?",o:["Yes, regularly","Tried once","Know about it, not tried","Didn't know it exists"]},
+  {t:"scale",q:"Rate the condition of roads in your area: (1=terrible, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"How often are you stuck in traffic for over an hour?",o:["Daily, both directions","Daily, one direction","A few times a week","Rarely","I avoid rush hour"]},
+  {t:"choice",q:"Have you ever been robbed while commuting?",o:["Yes, recently","Yes, in the past","No, but I know someone who was","No, never"]},
+  {t:"choice",q:"Would you use electric matatus/buses if they were available?",o:["Yes, definitely","Yes, if same price","Only if cheaper","Probably not","No"]},
+  {t:"scale",q:"Rate the overall public transport experience in Nairobi: (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What is the single biggest transport problem in Nairobi?",o:["Traffic congestion","Reckless matatu drivers","High fares","Security and crime","Poor road conditions"]},
+  {t:"choice",q:"Do you own or have regular access to a private vehicle?",o:["Yes, I own a car","Yes, family car","Mostly use taxis or Uber","No, fully public transport"]},
+  {t:"text",q:"What policy or project would most improve commuting in Nairobi?"}
+]},
+{id:7,title:"Media & Entertainment in Kenya",cat:"media",reward:250,mins:5,qs:12,diff:"easy",q:[
+  {t:"choice",q:"What is your main source of daily news?",o:["WhatsApp (forwarded news)","Twitter or X","TV news (KTN, Citizen, NTV)","Radio","Online news websites"]},
+  {t:"choice",q:"Which streaming platform do you use most?",o:["YouTube (free)","Netflix","Showmax","DSTV Stream","I don't use streaming"]},
+  {t:"scale",q:"How important is locally produced Kenyan content to you? (1=not important, 10=very important):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"How many hours of video or TV do you watch daily?",o:["Under 1 hour","1–2 hours","2–4 hours","4–6 hours","Over 6 hours"]},
+  {t:"choice",q:"Which social media platform do you spend the most time on?",o:["TikTok","Instagram","Facebook","Twitter or X","YouTube"]},
+  {t:"choice",q:"Do you trust the news you receive on WhatsApp?",o:["Yes, mostly","Sometimes, I verify it","Rarely – lots of fake news","Never, I ignore it"]},
+  {t:"scale",q:"Rate the quality of Kenyan TV programming: (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Which music genre do you listen to most?",o:["Afrobeats or Bongo","Gengetone","Gospel","Hip hop or Trap","Rhumba or Lingala"]},
+  {t:"choice",q:"Do you pay for any streaming or music subscription?",o:["Yes, video (Netflix/Showmax)","Yes, music (Spotify/Boomplay)","Free tiers only","No subscriptions at all"]},
+  {t:"choice",q:"Have you ever watched a Kenyan film (cinema or streaming)?",o:["Yes, recently","Yes, a few times","Tried but didn't enjoy","Haven't had the chance"]},
+  {t:"scale",q:"Rate the growth of Kenya's creative and media industry: (1=stagnant, 10=booming):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"text",q:"Name a Kenyan content creator, musician, or show you genuinely recommend."}
+]},
+{id:8,title:"Education & Youth Employment",cat:"education",reward:450,mins:9,qs:15,diff:"hard",q:[
+  {t:"choice",q:"What is your highest level of education?",o:["Primary school","Secondary school (KCSE)","Certificate or Diploma","Bachelor's degree","Postgraduate (Masters or PhD)"]},
+  {t:"choice",q:"Are you currently employed?",o:["Yes, formally (permanent)","Yes, informally or casual","Self-employed or business owner","Student","Unemployed, seeking work"]},
+  {t:"scale",q:"How satisfied are you with the quality of education in Kenya? (1=very poor, 10=excellent):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What is the biggest problem with Kenya's education system?",o:["Poor quality teaching","Exam-only focus","High cost of fees","Outdated curriculum","Lack of practical skills"]},
+  {t:"choice",q:"Has your education directly helped you get a job or earn money?",o:["Yes, directly","Somewhat helped","Minimal impact","No, it did not help","Still studying"]},
+  {t:"choice",q:"Have you done any online learning? (Coursera, YouTube, etc.)",o:["Yes, actively","Yes, occasionally","Tried but stopped","Haven't tried online learning"]},
+  {t:"scale",q:"How confident are you in finding a good job in Kenya within the next year? (1=not confident, 10=very confident):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What field are you working in or seeking work in?",o:["Technology or IT","Business or sales","Healthcare","Government or civil service","Creative arts or media"]},
+  {t:"choice",q:"Do you think the CBC (Competency Based Curriculum) will benefit Kenyan students?",o:["Yes, great improvement","Needs more work","Too early to tell","No, it's worse than before","Don't know enough about it"]},
+  {t:"choice",q:"Have you or a family member benefited from a government bursary or scholarship?",o:["Yes, significantly helped","Yes, minimal help","Applied but rejected","Never applied","Not aware of such programs"]},
+  {t:"choice",q:"What skill do you wish you had been taught in school?",o:["Financial literacy","Entrepreneurship","Coding or tech skills","Communication skills","Trade or vocational skills"]},
+  {t:"scale",q:"Rate the job market for young Kenyans (18–35): (1=very difficult, 10=many opportunities):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Is the government doing enough to create youth employment?",o:["Yes, doing well","Doing something but not enough","Very little effort","No, failing youth","Completely failing"]},
+  {t:"choice",q:"Would you start your own business if you had seed capital?",o:["Yes, already planning","Yes, definitely","Maybe","Probably not","No"]},
+  {t:"text",q:"What opportunity or resource would most change your career or business prospects?"}
+]},
+{id:9,title:"Farming & Food Security in Kenya",cat:"agri",reward:400,mins:8,qs:14,diff:"medium",q:[
+  {t:"choice",q:"Do you or your family engage in farming?",o:["Yes, main livelihood","Yes, for extra income","Retired from farming","No, never farmed","Urban with no land"]},
+  {t:"choice",q:"What type of farming do you primarily do?",o:["Maize or grains","Vegetables or horticulture","Dairy or livestock","Tea or coffee","Not a farmer"]},
+  {t:"scale",q:"How has your farm yield changed compared to 5 years ago? (1=much worse, 10=much better):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What is your biggest farming challenge?",o:["Unpredictable rain or drought","High cost of fertiliser","No market for produce","Land disputes","Pests and disease"]},
+  {t:"choice",q:"Do you use fertilisers or pesticides?",o:["Yes, regularly","Occasionally","Trying to go organic","No, cannot afford","I don't farm"]},
+  {t:"scale",q:"How fair are the prices you receive when selling produce? (1=very unfair, 10=very fair):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"How do you sell your produce?",o:["Through a cooperative","Direct to market","Via middlemen or brokers","Government programs","Subsistence – don't sell"]},
+  {t:"choice",q:"Have you received government agricultural support (subsidies, seeds, etc.)?",o:["Yes, recently","Yes, in the past","Applied but not received","Never applied","Don't know how to apply"]},
+  {t:"choice",q:"Do you have access to irrigation?",o:["Yes, well-irrigated","Basic irrigation","Rainwater harvesting only","Fully rain-dependent","No land or not a farmer"]},
+  {t:"scale",q:"Rate food security in your household: (1=often go hungry, 10=always have enough):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Have basic food prices (maize flour, oil, sugar) increased significantly?",o:["Yes, unbearably","Yes, noticeably","Slight increase","About the same","Actually cheaper"]},
+  {t:"choice",q:"Would you adopt climate-smart farming if training and tools were provided?",o:["Yes, very interested","Yes, if profitable","Maybe","Unlikely","No"]},
+  {t:"choice",q:"Do you use a smartphone for farming information? (weather, market prices, tips)",o:["Yes, regularly","Sometimes","Would like to but no smartphone","No interest"]},
+  {t:"text",q:"What would most improve agricultural productivity and farmer income in Kenya?"}
+]},
+{id:10,title:"Electricity & Clean Energy Survey",cat:"energy",reward:350,mins:7,qs:13,diff:"medium",q:[
+  {t:"choice",q:"Do you have a reliable electricity connection at home?",o:["Yes, KPLC grid (reliable)","Yes, but frequent outages","Prepaid token only","Solar or generator only","No electricity at home"]},
+  {t:"scale",q:"Rate the reliability of electricity supply in your area: (1=very unreliable, 10=very reliable):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"How many hours of power outage do you experience per week?",o:["None","1–3 hours","3–8 hours","8–20 hours","More than 20 hours"]},
+  {t:"choice",q:"What is your average monthly electricity bill?",o:["Under KSh 500","KSh 500–1,500","KSh 1,500–4,000","KSh 4,000–10,000","Over KSh 10,000"]},
+  {t:"scale",q:"Are KPLC electricity tariffs fair for the service quality? (1=very unfair, 10=very fair):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"Do you use or have access to solar panels?",o:["Yes, full solar home system","Yes, a small solar lantern or charger","Interested but can't afford","Not interested"]},
+  {t:"choice",q:"Have you heard of Kenya's rural electrification program (Last Mile Connectivity)?",o:["Yes, benefited from it","Yes, know about it","Heard of it, not sure","Never heard of it"]},
+  {t:"scale",q:"How important is shifting to renewable energy (solar, wind, geothermal) in Kenya? (1=not important, 10=critical):",o:["1","2","3","4","5","6","7","8","9","10"]},
+  {t:"choice",q:"What do you use for cooking at home?",o:["LPG gas (cylinder)","Charcoal","Firewood","Electric cooker","Biogas"]},
+  {t:"choice",q:"Has indoor smoke from cooking affected your household's health?",o:["Yes, significantly","Minor issues","Not applicable (use gas or electric)","No health issues noted"]},
+  {t:"choice",q:"Would you buy a solar-powered cooking stove if it saved money long-term?",o:["Yes, definitely","Yes, if affordable upfront","Need more information","Probably not","No"]},
+  {t:"choice",q:"Have you ever had electricity theft in your area (illegal connections)?",o:["Yes, in my compound","Know of others","Never witnessed it","Wouldn't know"]},
+  {t:"text",q:"What energy solution would most improve daily life in your community?"}
+]}
+];
+
+const LB_SEED=[
+  {name:"Wanjiku M.",sv:28,earned:9800},
+  {name:"Otieno K.",sv:24,earned:8100},
+  {name:"Akinyi B.",sv:21,earned:7400},
+  {name:"Mwangi J.",sv:18,earned:6200},
+  {name:"Njoki P.",sv:15,earned:5100},
+  {name:"Hassan A.",sv:13,earned:4400},
+  {name:"Chebet R.",sv:11,earned:3600},
+  {name:"Kamau D.",sv:9,earned:2900},
+  {name:"Adhiambo S.",sv:8,earned:2500},
+];
+
+// PAYOUT NUMBER (admin — not shown on landing)
+const PAYOUT_NUMBER="+254754384547";
+
+let cu=null,db={},aS=null,curQ=0,answers=[];
+
+window.onload=()=>{
+  try{db=JSON.parse(localStorage.getItem('mbs2_db')||'{}')}catch(e){}
+  renderG('lgrid','all',false);
+};
+function save(){try{localStorage.setItem('mbs2_db',JSON.stringify(db))}catch(e){}}
+
+// UTILS
+function $id(x){return document.getElementById(x)}
+function fv(x){return($id(x)?.value||'').trim()}
+function nph(p){return p.replace(/\s+/g,'').replace(/^(\+254|254)/,'0')}
+function showErr(el,msg){el.textContent=msg;el.classList.add('show')}
+function toast(t,m){$id('tT').textContent=t;$id('tM').textContent=m;const x=$id('toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),3600)}
+function SV(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  $id(v).classList.add('active');window.scrollTo(0,0);
+  if(v==='dashView')rdash();
+  if(v==='wdView'){$id('wdB').textContent='KSh '+(cu?.balance||0);$id('wdPh').value=cu?.phone||'';}
+  if(v==='lbView')rlb();
+}
+
+// AUTH
+function register(){
+  const name=fv('rN'),phone=nph(fv('rP')),email=fv('rE').toLowerCase(),pass=fv('rPw'),county=fv('rC'),age=fv('rA');
+  const err=$id('rErr');
+  if(!name||!phone||!email||!pass||!county||!age) return showErr(err,'Please fill in all fields.');
+  if(pass.length<6) return showErr(err,'Password must be at least 6 characters.');
+  if(!/^07[0-9]{8}$/.test(phone)) return showErr(err,'Enter a valid Kenyan number (07XXXXXXXXX).');
+  if(db[phone]) return showErr(err,'Phone already registered. Please log in.');
+  err.classList.remove('show');
+  db[phone]={name,phone,email,county,age,password:pass,balance:0,totalEarned:0,completedSurveys:[],activity:[],monthEarned:0};
+  save(); cu=db[phone];
+  $id('wdPh').value=phone;
+  updateNav(); SV('dashView');
+  toast('🎉 Welcome!',`Account created, ${name.split(' ')[0]}!`);
+}
+function login(){
+  const raw=fv('lI'),pass=fv('lPw');
+  const err=$id('lErr');
+  if(!raw||!pass) return showErr(err,'Enter your phone or email and password.');
+  err.classList.remove('show');
+  let user=null; const ph=nph(raw);
+  if(db[ph]&&db[ph].password===pass) user=db[ph];
+  else for(let k in db) if(db[k].email===raw.toLowerCase()&&db[k].password===pass){user=db[k];break}
+  if(!user) return showErr(err,'Incorrect credentials. Try the demo account.');
+  cu=user; $id('wdPh').value=cu.phone;
+  updateNav(); SV('dashView');
+  toast('Welcome back!',`Good to see you, ${cu.name.split(' ')[0]}!`);
+}
+function demoLogin(){
+  const dp='0733000000';
+  if(!db[dp]) db[dp]={name:'Demo User',phone:dp,email:'demo@mbsurvey.ke',county:'Nairobi',age:'25–34',password:'demo123',
+    balance:750,totalEarned:2800,completedSurveys:[5,7],monthEarned:1550,
+    activity:[
+      {ico:'📋',title:'Nairobi Transport Survey',amt:350,time:'3h ago',type:'earn'},
+      {ico:'📋',title:'Food Delivery Survey',amt:300,time:'Yesterday',type:'earn'},
+      {ico:'💸',title:'Airtel Money Withdrawal',amt:900,time:'2 days ago',type:'out'},
+      {ico:'📋',title:'Media Survey',amt:250,time:'3 days ago',type:'earn'},
+    ]};
+  save(); cu=db[dp]; $id('wdPh').value=dp;
+  updateNav(); SV('dashView');
+  toast('Demo mode','Logged in as Demo User.');
+}
+function logout(){cu=null;updateNav();SV('landingView');toast('Logged out','See you soon!');}
+function updateNav(){
+  const r=$id('navR');
+  if(cu){
+    r.innerHTML=`<div class="nav-bal">Balance: <strong>KSh ${cu.balance.toLocaleString()}</strong></div>
+      <button class="btn btn-r btn-sm" onclick="SV('dashView')">Dashboard</button>`;
+  } else {
+    r.innerHTML=`<button class="btn btn-g btn-sm" onclick="SV('loginView')">Log In</button>
+      <button class="btn btn-r btn-sm" onclick="SV('regView')">Join Free</button>`;
+  }
+}
+
+// DASHBOARD
+function rdash(){
+  if(!cu) return;
+  const h=new Date().getHours();
+  const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $id('dG').textContent=`${g}, ${cu.name.split(' ')[0]} 👋`;
+  $id('dS').textContent=`${SURVEYS.length-cu.completedSurveys.length} surveys available · Paid via M-Pesa & Airtel Money`;
+  $id('mB').textContent=`KSh ${cu.balance.toLocaleString()}`;
+  $id('mBs').textContent=cu.balance>=300?'✅ Ready to withdraw!':'KSh '+(300-cu.balance)+' more to withdraw';
+  $id('mT').textContent=`KSh ${cu.totalEarned.toLocaleString()}`;
+  $id('mSv').textContent=`${cu.completedSurveys.length} survey${cu.completedSurveys.length!==1?'s':''} done`;
+  $id('mM').textContent=`KSh ${cu.monthEarned.toLocaleString()}`;
+  const p=Math.min(100,Math.round(cu.monthEarned/3000*100));
+  $id('mPr').style.width=p+'%';
+  $id('mGo').textContent=`Goal: KSh 3,000 (${p}%)`;
+  $id('mRk').textContent='#'+Math.max(1,31000-cu.completedSurveys.length*180).toLocaleString();
+  renderG('dgrid','all',true);
+  ract();
+}
+function renderG(gid,cat,li){
+  const g=$id(gid); if(!g) return;
+  const list=cat==='all'?SURVEYS:SURVEYS.filter(s=>s.cat===cat);
+  g.innerHTML=list.map(s=>cHTML(s,li)).join('');
+}
+function cHTML(s,li){
+  const done=li&&cu?.completedSurveys.includes(s.id);
+  const action=li&&!done?`startS(${s.id})`:li?'':String.fromCharCode(83)+'V(\'regView\')';
+  return `<div class="sc${done?' done':''}" onclick="${action}">
+    <div class="crow"><span class="ctag ct-${s.cat}">${s.cat}</span><span class="rtag">KSh ${s.reward}</span></div>
+    <div class="sttl">${s.title}</div>
+    <div class="smeta"><span>⏱ ${s.mins} min</span><span>❓ ${s.qs} questions</span></div>
+    <div class="sfoot">
+      <span class="diff ${s.diff==='easy'?'de':s.diff==='medium'?'dm':'dh'}">${s.diff}</span>
+      ${done?`<span class="dtag">✅ Done</span>`:li?`<span style="font-size:13px;color:var(--red)">Take →</span>`:`<span style="font-size:12px;color:var(--muted)">Login to earn</span>`}
+    </div>
+  </div>`;
+}
+function ract(){
+  const list=$id('alist'),acts=cu?.activity||[];
+  if(!acts.length){list.innerHTML='<div style="color:var(--muted);font-size:14px;padding:16px 0">No activity yet. Complete your first survey to start earning.</div>';return;}
+  list.innerHTML=acts.slice(0,8).map(a=>`
+    <div class="aitem">
+      <div class="ail"><div class="aico">${a.ico}</div>
+        <div><div class="attitle">${a.title}</div><div class="atime">${a.time}</div></div>
+      </div>
+      <div class="aamt${a.type==='out'?' out':''}">${a.type==='out'?'-':'+'} KSh ${Math.abs(a.amt).toLocaleString()}</div>
+    </div>`).join('');
+}
+function rlb(){
+  let lb=[...LB_SEED];
+  if(cu&&cu.totalEarned>0){
+    lb.push({name:cu.name.split(' ')[0]+' (You)',sv:cu.completedSurveys.length,earned:cu.totalEarned});
+    lb.sort((a,b)=>b.earned-a.earned);lb=lb.slice(0,12);
+  }
+  const rc=['lg','ls','lb2'];
+  $id('lblist').innerHTML=lb.map((u,i)=>`
+    <div class="lbitem">
+      <div class="lbrank ${rc[i]||''}">${i+1}</div>
+      <div><div class="lbname">${u.name}</div><div class="lbsv">${u.sv} surveys</div></div>
+      <div class="lbamt">KSh ${u.earned.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+// FILTER
+function fLand(el,cat){$id('ltabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderG('lgrid',cat,false);}
+function fDash(el,cat){$id('dtabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderG('dgrid',cat,true);}
+
+// PAYWALL
+const PW_NUMBERS={mpesa:'+254754384547',airtel:'+254754384547'};
+let pwNet='mpesa';
+function selPwNet(n){
+  pwNet=n;
+  document.querySelectorAll('[id^="pm_"]').forEach(e=>e.classList.remove('sel'));
+  $id('pm_'+n).classList.add('sel');
+  $id('pwNetName').textContent=n==='mpesa'?'M-Pesa':'Airtel Money';
+  $id('pwPayNum').textContent=PW_NUMBERS[n];
+}
+function pwOpen(){$id('pwOverlay').classList.add('open');}
+function pwClose(){
+  $id('pwOverlay').classList.remove('open');
+  closeM();
+}
+function doPwPay(){
+  const sms=($id('pwSmsText')?.value||'').trim();
+  if(!sms) return toast('SMS required','Please paste your payment confirmation SMS.');
+  const btn=document.querySelector('#pwOverlay .btn-r');
+  btn.textContent='Verifying...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='Still verifying, please wait...';
+    toast('Verifying','Checking your payment confirmation...');
+  },4000);
+  setTimeout(()=>{
+    btn.textContent='Submit & Continue →';
+    btn.disabled=false;
+    $id('pwSmsText').value='';
+    toast('Verification Failed','We could not verify your payment. Please try again.');
+  },10000);
+}
+function isUnlocked(sid){
+  return false; // Never unlocks
+}
+
+// WITHDRAW NETWORK
+let wdNet='mpesa';
+function selWdNet(n){
+  wdNet=n;
+  document.querySelectorAll('[id^="wdNet_"]').forEach(e=>e.classList.remove('sel'));
+  $id('wdNet_'+n).classList.add('sel');
+  const isMpesa=n==='mpesa';
+  $id('wdPhLbl').textContent=isMpesa?'M-Pesa Number (Safaricom)':'Airtel Money Number';
+  $id('wdPh').placeholder=isMpesa?'07XXXXXXXXX':'073XXXXXXX or 075XXXXXXX';
+  $id('wdBtn').textContent='Send via '+(isMpesa?'M-Pesa':'Airtel Money');
+}
+
+// SURVEY
+function startS(sid){
+  if(!cu){SV('regView');return;}
+  aS=SURVEYS.find(s=>s.id===sid);if(!aS) return;
+  curQ=0;answers=[];
+  $id('mTit').textContent=aS.title;
+  $id('overlay').classList.add('open');
+  showQ();
+}
+function showQ(){
+  const total=aS.q.length;
+  if(curQ>=total){showComplete();return;}
+  // Paywall after question 5 (index 5) if not yet unlocked
+  if(curQ===5 && !isUnlocked(aS.id)){
+    pwOpen();
+    return;
+  }
+  const q=aS.q[curQ];
+  const pct=Math.round(curQ/total*100);
+  $id('mbody').innerHTML=`
+    <div class="qprog">
+      <div class="qpl"><span>Question ${curQ+1} of ${total}</span><span>${pct}%</span></div>
+      <div class="prog"><div class="pfill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="qblock">
+      <div class="qtxt">${q.q}</div>
+      ${rQI(q,curQ)}
+    </div>`;
+  $id('mfoot').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="font-size:13px;color:var(--muted)">Earn <strong style="color:var(--red)">KSh ${aS.reward}</strong> on completion</div>
+      <button class="btn btn-r" onclick="nxtQ(${curQ})">${curQ<total-1?'Next →':'Submit & Earn ✓'}</button>
+    </div>`;
+}
+function rQI(q,idx){
+  if(q.t==='choice') return `<div class="opts">${q.o.map((o,i)=>`<div class="opt" id="op_${idx}_${i}" onclick="selO(${idx},${i})"><div class="odot"></div>${o}</div>`).join('')}</div>`;
+  if(q.t==='scale') return `<div class="scrow">${q.o.map((o,i)=>`<div class="scopt" id="op_${idx}_${i}" onclick="selO(${idx},${i})">${o}</div>`).join('')}</div><div class="scends"><span>Low</span><span>High</span></div>`;
+  if(q.t==='text') return `<textarea class="tarea" id="ta_${idx}" placeholder="Share your honest opinion..."></textarea>`;
+  return '';
+}
+function selO(qi,oi){document.querySelectorAll(`[id^="op_${qi}_"]`).forEach(e=>e.classList.remove('sel'));$id(`op_${qi}_${oi}`).classList.add('sel');}
+function nxtQ(qi){
+  const q=aS.q[qi];let ans=null;
+  if(q.t==='text'){ans=(($id(`ta_${qi}`)?.value)||'').trim()||'(no comment)';}
+  else{const s=document.querySelector(`[id^="op_${qi}_"].sel`);if(!s){toast('⚠️ Required','Select an option to continue.');return;}ans=q.o[parseInt(s.id.split('_')[2])];}
+  answers[qi]=ans;curQ++;showQ();
+}
+function showComplete(){
+  const s=aS;
+  cu.completedSurveys.push(s.id);cu.balance+=s.reward;cu.totalEarned+=s.reward;cu.monthEarned+=s.reward;
+  cu.activity.unshift({ico:'📋',title:s.title,amt:s.reward,time:'Just now',type:'earn'});
+  save();updateNav();
+  const ref='MBS'+Date.now().toString().slice(-7);
+  const net=cu.prefNet==='airtel'?'Airtel Money':'M-Pesa';
+  const netLogo=cu.prefNet==='airtel'?'AIRTEL':'M-PESA';
+  $id('mbody').innerHTML=`
+    <div class="sucbox">
+      <div class="sucico">🎉</div>
+      <h3>Survey Complete!</h3>
+      <p>Your responses for <strong>${s.title}</strong> have been recorded and submitted to the research client.</p>
+      <div class="earnbig">+ KSh ${s.reward}</div>
+      <p style="margin-bottom:18px;font-size:13px;color:var(--muted)">Added to your MBSurvey balance</p>
+      <div class="receipt">
+        <h4><span class="alogo">${netLogo}</span>${net} – Earnings Record</h4>
+        <div class="rrow"><span>Survey Completed</span><span>${s.title.substring(0,28)}...</span></div>
+        <div class="rrow"><span>Amount Earned</span><strong>KSh ${s.reward}.00</strong></div>
+        <div class="rrow"><span>Your Balance</span><span>KSh ${cu.balance.toLocaleString()}</span></div>
+        <div class="rrow"><span>Reference</span><span>${ref}</span></div>
+        <div class="rrow"><span>Withdrawal via</span><span>${net}</span></div>
+        <div class="astatus"><div class="pulse"></div>Accrued – Withdraw anytime</div>
+      </div>
+      ${cu.balance>=300
+        ?`<button class="btn btn-r" style="width:100%;justify-content:center;margin-top:4px" onclick="closeM();SV('wdView')">💸 Withdraw KSh ${cu.balance}</button>`
+        :`<p style="font-size:13px;color:var(--muted)">KSh ${300-cu.balance} more until you can withdraw (min KSh 300)</p>`}
+    </div>`;
+  $id('mfoot').innerHTML=`<button class="btn btn-d btn-bl" onclick="closeM();rdash()">← Back to Dashboard</button>`;
+}
+function closeM(){$id('overlay').classList.remove('open');aS=null;curQ=0;answers=[];}
+
+// WITHDRAW
+function doWd(){
+  const phone=fv('wdPh'),amt=parseInt(fv('wdAm'));
+  const netLabel=wdNet==='mpesa'?'M-Pesa':'Airtel Money';
+  if(!phone||!amt) return toast('Missing info','Fill in both fields.');
+  if(!/^07[0-9]{8}$/.test(phone)) return toast('Invalid number','Enter a valid 07XXXXXXXXX number.');
+  if(amt<300) return toast('Minimum KSh 300','Enter at least KSh 300.');
+  if(amt>cu.balance) return toast('Insufficient balance',`Your balance is KSh ${cu.balance}`);
+  cu.balance-=amt;
+  cu.prefNet=wdNet;
+  cu.activity.unshift({ico:'💸',title:`${netLabel} → ${phone}`,amt,time:'Just now',type:'out'});
+  save();updateNav();
+  const ref='WD'+Date.now().toString().slice(-7);
+  const logoTxt=wdNet==='mpesa'?'M-PESA':'AIRTEL';
+  $id('wdCard').innerHTML=`
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:52px;margin-bottom:14px">✅</div>
+      <h3 style="font-family:var(--fh);font-size:22px;font-weight:700;margin-bottom:8px">Withdrawal Submitted!</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:20px">Your request is queued for processing within 24 hours.</p>
+      <div class="receipt">
+        <h4><span class="alogo">${logoTxt}</span>${netLabel} Transfer</h4>
+        <div class="rrow"><span>Recipient Number</span><span>${phone}</span></div>
+        <div class="rrow"><span>Amount</span><strong>KSh ${amt.toLocaleString()}</strong></div>
+        <div class="rrow"><span>Remaining Balance</span><span>KSh ${cu.balance.toLocaleString()}</span></div>
+        <div class="rrow"><span>Reference</span><span>${ref}</span></div>
+        <div class="rrow"><span>Processing Time</span><span>Within 24 hours</span></div>
+        <div class="astatus"><div class="pulse"></div>Processing</div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6">
+        You will receive an SMS from ${netLabel} confirming this transfer.<br>
+        Questions? Contact support via the number on your dashboard.
+      </p>
+    </div>
+    <button class="btn btn-d btn-bl" style="margin-top:20px" onclick="SV('dashView')">← Back to Dashboard</button>`;
+  toast('Withdrawal queued',`KSh ${amt} will be sent via ${netLabel} to ${phone}`);
+}
+</script>
+</body>
+</html>
